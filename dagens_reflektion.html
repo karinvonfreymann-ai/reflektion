@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dagens Reflektion</title>
+  <!-- Tailwind CSS för modern, responsiv design -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter för ren läsbarhet och Lora för varma, lugnande rubriker -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Lora', 'serif'],
+          },
+          colors: {
+            beige: {
+              50: '#FAF8F5',  /* Varm off-white bakgrund */
+              100: '#F3EFEA', /* Mjuk kort-bakgrund */
+              200: '#E6DFD5', /* Kantlinjer */
+            },
+            sage: {
+              50: '#F2F6F3',
+              100: '#E2ECE5',
+              500: '#6B8E78', /* Lugn salviagrön primärfärg */
+              600: '#567562', /* Hover salviagrön */
+              700: '#435C4D',
+            },
+            charcoal: {
+              700: '#4A4A48',
+              800: '#333332', /* Mjuk mörkgrå text */
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-beige-50 text-charcoal-800 font-sans antialiased min-h-screen flex flex-col selection:bg-sage-100 selection:text-sage-700">
+
+  <!-- Notis-banner (ersätter alert/confirm för en mjuk upplevelse) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-charcoal-800 text-beige-50 px-5 py-3 rounded-2xl shadow-lg flex items-center gap-3 text-sm font-medium">
+      <span id="toast-icon" class="text-sage-100">✓</span>
+      <span id="toast-message">Sparat!</span>
+    </div>
+  </div>
+
+  <!-- Huvudcontainer -->
+  <div class="max-w-2xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex-grow">
+    
+    <!-- Header med datum och fliknavigering -->
+    <header class="text-center mb-8">
+      <div class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-sage-100 text-sage-700 text-xs font-medium tracking-wide mb-3">
+        <span id="current-date-badge">Laddar datum...</span>
+      </div>
+      <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-charcoal-800 tracking-tight mb-2">
+        Stanna upp & reflektera
+      </h1>
+      <p class="text-charcoal-700 text-sm sm:text-base max-w-md mx-auto">
+        En lugn stund för dig själv att samla dagens tankar, tacksamhet och behov.
+      </p>
+
+      <!-- Flik-växlare (Skriv / Historik) -->
+      <div class="mt-6 inline-flex p-1 bg-beige-100 rounded-2xl border border-beige-200">
+        <button id="tab-write" onclick="switchTab('write')" class="px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 bg-white text-charcoal-800 shadow-sm">
+          Dagens reflektion
+        </button>
+        <button id="tab-history" onclick="switchTab('history')" class="px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-charcoal-700 hover:text-charcoal-800 flex items-center gap-2">
+          <span>Tidigare anteckningar</span>
+          <span id="history-count" class="bg-sage-100 text-sage-700 text-xs px-2 py-0.5 rounded-full font-semibold">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- VY 1: SKRIV REFLEKTION -->
+    <main id="view-write" class="space-y-6 transition-opacity duration-200">
+      
+      <!-- Kort 1 -->
+      <section class="bg-white p-5 sm:p-6 rounded-3xl border border-beige-200 shadow-sm transition-shadow focus-within:shadow-md focus-within:border-sage-500">
+        <label for="input-proud" class="flex items-start gap-3 font-serif text-lg sm:text-xl font-medium text-charcoal-800 mb-3 cursor-pointer">
+          <span class="w-8 h-8 rounded-full bg-sage-50 text-sage-600 flex items-center justify-center flex-shrink-0 mt-0.5 text-sm">
+            ✦
+          </span>
+          <span>Idag är jag nöjd med/har jag gjort det här bra.</span>
+        </label>
+        <textarea 
+          id="input-proud" 
+          rows="3" 
+          placeholder="Skriv stort som smått, allt räknas..."
+          class="w-full bg-beige-50/70 text-charcoal-800 placeholder-charcoal-700/40 rounded-2xl p-4 border border-beige-200/80 focus:outline-none focus:bg-white focus:border-sage-500 focus:ring-2 focus:ring-sage-500/20 transition-all resize-y text-base leading-relaxed"
+        ></textarea>
+      </section>
+
+      <!-- Kort 2 -->
+      <section class="bg-white p-5 sm:p-6 rounded-3xl border border-beige-200 shadow-sm transition-shadow focus-within:shadow-md focus-within:border-sage-500">
+        <label for="input-grateful" class="flex items-start gap-3 font-serif text-lg sm:text-xl font-medium text-charcoal-800 mb-3 cursor-pointer">
+          <span class="w-8 h-8 rounded-full bg-sage-50 text-sage-600 flex items-center justify-center flex-shrink-0 mt-0.5 text-sm">
+            ♥
+          </span>
+          <span>Idag är jag tacksam för/över..</span>
+        </label>
+        <textarea 
+          id="input-grateful" 
+          rows="3" 
+          placeholder="En person, en händelse, en kopp kaffe eller en lugn stund..."
+          class="w-full bg-beige-50/70 text-charcoal-800 placeholder-charcoal-700/40 rounded-2xl p-4 border border-beige-200/80 focus:outline-none focus:bg-white focus:border-sage-500 focus:ring-2 focus:ring-sage-500/20 transition-all resize-y text-base leading-relaxed"
+        ></textarea>
+      </section>
+
+      <!-- Kort 3 -->
+      <section class="bg-white p-5 sm:p-6 rounded-3xl border border-beige-200 shadow-sm transition-shadow focus-within:shadow-md focus-within:border-sage-500">
+        <label for="input-help" class="flex items-start gap-3 font-serif text-lg sm:text-xl font-medium text-charcoal-800 mb-3 cursor-pointer">
+          <span class="w-8 h-8 rounded-full bg-sage-50 text-sage-600 flex items-center justify-center flex-shrink-0 mt-0.5 text-sm">
+            ✿
+          </span>
+          <span>Jag behöver hjälp med..</span>
+        </label>
+        <textarea 
+          id="input-help" 
+          rows="3" 
+          placeholder="Vad skulle underlätta för dig just nu? Vem kan du fråga?"
+          class="w-full bg-beige-50/70 text-charcoal-800 placeholder-charcoal-700/40 rounded-2xl p-4 border border-beige-200/80 focus:outline-none focus:bg-white focus:border-sage-500 focus:ring-2 focus:ring-sage-500/20 transition-all resize-y text-base leading-relaxed"
+        ></textarea>
+      </section>
+
+      <!-- Åtgärdsknappar -->
+      <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <!-- Sekundära knappar: Kopiera & Rensa -->
+        <div class="flex items-center gap-2">
+          <button 
+            type="button" 
+            onclick="copyCurrentText()"
+            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-beige-100 hover:bg-beige-200/70 text-charcoal-800 text-sm font-medium transition-colors"
+            title="Kopiera texten till urklipp"
+          >
+            <svg class="w-4 h-4 text-charcoal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+            <span>Kopiera text</span>
+          </button>
+
+          <button 
+            type="button" 
+            id="btn-clear"
+            onclick="handleClearClick()"
+            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-transparent hover:bg-beige-100 text-charcoal-700 text-sm font-medium border border-beige-200 transition-colors"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            <span id="btn-clear-text">Rensa fält</span>
+          </button>
+        </div>
+
+        <!-- Primär knapp: Spara -->
+        <button 
+          type="button" 
+          onclick="saveEntry()"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-sage-500 hover:bg-sage-600 active:bg-sage-700 text-white text-sm sm:text-base font-medium shadow-sm hover:shadow transition-all"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span>Spara dagens reflektion</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- VY 2: HISTORIK / TIDIGARE ANTECKNINGAR -->
+    <section id="view-history" class="hidden space-y-4">
+      <!-- Tomt läge om inga anteckningar finns -->
+      <div id="empty-history" class="bg-white rounded-3xl border border-beige-200 p-10 text-center hidden">
+        <div class="w-12 h-12 rounded-full bg-sage-50 text-sage-500 flex items-center justify-center mx-auto mb-3 text-xl">
+          🌿
+        </div>
+        <h3 class="font-serif text-lg font-medium text-charcoal-800 mb-1">Inga sparade anteckningar än</h3>
+        <p class="text-sm text-charcoal-700 mb-5">När du sparar din första reflektion dyker den upp här så att du kan blicka tillbaka.</p>
+        <button onclick="switchTab('write')" class="px-5 py-2.5 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-medium transition-colors">
+          Skriv din första reflektion
+        </button>
+      </div>
+
+      <!-- Lista med sparade kort -->
+      <div id="history-list" class="space-y-4">
+        <!-- Genereras dynamiskt med JavaScript -->
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Sidfot -->
+  <footer class="text-center py-6 text-xs text-charcoal-700/70">
+    Dina anteckningar sparas lokalt i din webbläsare för din integritet.
+  </footer>
+
+  <script>
+    // Nyckel för lagring i webbläsarens localStorage
+    const STORAGE_KEY = 'lugn_reflektion_entries_v1';
+    const DRAFT_KEY = 'lugn_reflektion_draft_v1';
+    let clearConfirmTimeout = null;
+
+    // Körs när sidan laddas
+    document.addEventListener('DOMContentLoaded', () => {
+      displayCurrentDate();
+      loadDraft();
+      renderHistory();
+      setupAutoSaveDraft();
+    });
+
+    /**
+     * Formaterar och visar dagens datum på svenska i sidhuvudet
+     */
+    function displayCurrentDate() {
+      const now = new Date();
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      let dateStr = now.toLocaleDateString('sv-SE', options);
+      // Gör första bokstaven stor
+      dateStr = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+      document.getElementById('current-date-badge').textContent = dateStr;
+    }
+
+    /**
+     * Växlar mellan flikarna "Dagens reflektion" och "Tidigare anteckningar"
+     */
+    function switchTab(tabName) {
+      const writeView = document.getElementById('view-write');
+      const historyView = document.getElementById('view-history');
+      const tabWrite = document.getElementById('tab-write');
+      const tabHistory = document.getElementById('tab-history');
+
+      if (tabName === 'write') {
+        writeView.classList.remove('hidden');
+        historyView.classList.add('hidden');
+        
+        tabWrite.className = 'px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 bg-white text-charcoal-800 shadow-sm';
+        tabHistory.className = 'px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-charcoal-700 hover:text-charcoal-800 flex items-center gap-2';
+      } else {
+        writeView.classList.add('hidden');
+        historyView.classList.remove('hidden');
+        
+        tabHistory.className = 'px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 bg-white text-charcoal-800 shadow-sm flex items-center gap-2';
+        tabWrite.className = 'px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-charcoal-700 hover:text-charcoal-800';
+        renderHistory();
+      }
+    }
+
+    /**
+     * Sparar ett utkast automatiskt medan användaren skriver så inget tappas bort
+     */
+    function setupAutoSaveDraft() {
+      const fields = ['input-proud', 'input-grateful', 'input-help'];
+      fields.forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          const draft = {
+            proud: document.getElementById('input-proud').value,
+            grateful: document.getElementById('input-grateful').value,
+            help: document.getElementById('input-help').value
+          };
+          try {
+            localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+          } catch (e) {
+            console.warn('Kunde inte spara utkast:', e);
+          }
+        });
+      });
+    }
+
+    /**
+     * Laddar eventuellt osparat utkast vid sidladdning
+     */
+    function loadDraft() {
+      try {
+        const savedDraft = localStorage.getItem(DRAFT_KEY);
+        if (savedDraft) {
+          const draft = JSON.parse(savedDraft);
+          document.getElementById('input-proud').value = draft.proud || '';
+          document.getElementById('input-grateful').value = draft.grateful || '';
+          document.getElementById('input-help').value = draft.help || '';
+        }
+      } catch (e) {
+        console.warn('Kunde inte ladda utkast:', e);
+      }
+    }
+
+    /**
+     * Hämtar alla sparade anteckningar från localStorage
+     */
+    function getEntries() {
+      try {
+        const data = localStorage.getItem(STORAGE_KEY);
+        return data ? JSON.parse(data) : [];
+      } catch (e) {
+        console.error('Fel vid läsning av historik:', e);
+        return [];
+      }
+    }
+
+    /**
+     * Sparar dagens reflektion i historiken
+     */
+    function saveEntry() {
+      const proud = document.getElementById('input-proud').value.trim();
+      const grateful = document.getElementById('input-grateful').value.trim();
+      const help = document.getElementById('input-help').value.trim();
+
+      if (!proud && !grateful && !help) {
+        showToast('Skriv något i minst ett av fälten innan du sparar.', '!');
+        return;
+      }
+
+      const now = new Date();
+      const dateFormatted = now.toLocaleDateString('sv-SE', { 
+        weekday: 'short', 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric' 
+      });
+      const timeFormatted = now.toLocaleTimeString('sv-SE', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      });
+
+      const newEntry = {
+        id: Date.now().toString(),
+        date: `${dateFormatted.charAt(0).toUpperCase() + dateFormatted.slice(1)} kl. ${timeFormatted}`,
+        proud,
+        grateful,
+        help
+      };
+
+      const entries = getEntries();
+      entries.unshift(newEntry); // Lägg överst (nyast först)
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        localStorage.removeItem(DRAFT_KEY); // Rensa utkastet när det är sparat
+        renderHistory();
+        showToast('Dagens reflektion är sparad!', '✓');
+      } catch (e) {
+        showToast('Kunde inte spara till webbläsaren.', '!');
+      }
+    }
+
+    /**
+     * Tvåstegs-bekräftelse för att rensa fälten (undviker fula popup-rutor)
+     */
+    function handleClearClick() {
+      const btn = document.getElementById('btn-clear');
+      const btnText = document.getElementById('btn-clear-text');
+
+      if (btn.dataset.confirm === 'true') {
+        // Utför rensning
+        document.getElementById('input-proud').value = '';
+        document.getElementById('input-grateful').value = '';
+        document.getElementById('input-help').value = '';
+        localStorage.removeItem(DRAFT_KEY);
+        
+        resetClearButton();
+        showToast('Fälten har rensats.', '✓');
+      } else {
+        // Fråga om bekräftelse direkt i knappen
+        btn.dataset.confirm = 'true';
+        btnText.textContent = 'Klicka igen för att rensa';
+        btn.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+        
+        clearConfirmTimeout = setTimeout(resetClearButton, 3500);
+      }
+    }
+
+    function resetClearButton() {
+      const btn = document.getElementById('btn-clear');
+      const btnText = document.getElementById('btn-clear-text');
+      if (clearConfirmTimeout) clearTimeout(clearConfirmTimeout);
+      btn.dataset.confirm = 'false';
+      btnText.textContent = 'Rensa fält';
+      btn.classList.remove('bg-red-50', 'text-red-700', 'border-red-200');
+    }
+
+    /**
+     * Kopierar texten från formuläret (eller från en sparad anteckning) till urklipp
+     */
+    function copyTextToClipboard(text) {
+      const tempTextArea = document.createElement('textarea');
+      tempTextArea.value = text;
+      tempTextArea.style.position = 'fixed';
+      tempTextArea.style.left = '-9999px';
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      
+      try {
+        document.execCommand('copy');
+        showToast('Texten har kopierats till urklipp!', '✓');
+      } catch (err) {
+        showToast('Kunde inte kopiera texten.', '!');
+      }
+      
+      document.body.removeChild(tempTextArea);
+    }
+
+    /**
+     * Formaterar och kopierar texten som står i formuläret just nu
+     */
+    function copyCurrentText() {
+      const proud = document.getElementById('input-proud').value.trim();
+      const grateful = document.getElementById('input-grateful').value.trim();
+      const help = document.getElementById('input-help').value.trim();
+
+      if (!proud && !grateful && !help) {
+        showToast('Det finns ingen text att kopiera ännu.', '!');
+        return;
+      }
+
+      const dateText = document.getElementById('current-date-badge').textContent;
+      const formatted = formatEntryForCopy(dateText, proud, grateful, help);
+      copyTextToClipboard(formatted);
+    }
+
+    /**
+     * Kopierar en specifik sparad anteckning från historiken
+     */
+    function copySavedEntry(id) {
+      const entries = getEntries();
+      const entry = entries.find(e => e.id === id);
+      if (entry) {
+        const formatted = formatEntryForCopy(entry.date, entry.proud, entry.grateful, entry.help);
+        copyTextToClipboard(formatted);
+      }
+    }
+
+    function formatEntryForCopy(date, proud, grateful, help) {
+      let lines = [`Dagens reflektion (${date})`, '----------------------------------------'];
+      if (proud) lines.push(`\nIdag är jag nöjd med/har jag gjort det här bra:\n${proud}`);
+      if (grateful) lines.push(`\nIdag är jag tacksam för/över:\n${grateful}`);
+      if (help) lines.push(`\nJag behöver hjälp med:\n${help}`);
+      return lines.join('\n');
+    }
+
+    /**
+     * Raderar en anteckning från historiken
+     */
+    function deleteEntry(id) {
+      let entries = getEntries();
+      entries = entries.filter(entry => entry.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      renderHistory();
+      showToast('Anteckningen togs bort.', '✓');
+    }
+
+    /**
+     * Renderar listan med sparade anteckningar och uppdaterar räknaren
+     */
+    function renderHistory() {
+      const entries = getEntries();
+      const listEl = document.getElementById('history-list');
+      const emptyEl = document.getElementById('empty-history');
+      const countEl = document.getElementById('history-count');
+
+      countEl.textContent = entries.length;
+      listEl.innerHTML = '';
+
+      if (entries.length === 0) {
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      entries.forEach(entry => {
+        const card = document.createElement('article');
+        card.className = 'bg-white p-5 sm:p-6 rounded-3xl border border-beige-200 shadow-sm space-y-4';
+
+        // Escapa HTML för säkerhets skull
+        const safeProud = escapeHTML(entry.proud);
+        const safeGrateful = escapeHTML(entry.grateful);
+        const safeHelp = escapeHTML(entry.help);
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between border-b border-beige-100 pb-3">
+            <span class="text-xs font-medium text-sage-700 bg-sage-50 px-3 py-1 rounded-full">
+              ${escapeHTML(entry.date)}
+            </span>
+            <div class="flex items-center gap-1">
+              <button 
+                onclick="copySavedEntry('${entry.id}')" 
+                class="p-2 text-charcoal-700 hover:text-sage-700 hover:bg-sage-50 rounded-xl transition-colors text-xs font-medium flex items-center gap-1"
+                title="Kopiera denna reflektion"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                <span class="hidden sm:inline">Kopiera</span>
+              </button>
+              <button 
+                onclick="deleteEntry('${entry.id}')" 
+                class="p-2 text-charcoal-700/60 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors"
+                title="Ta bort anteckning"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-sm sm:text-base">
+            ${safeProud ? `
+              <div>
+                <h4 class="font-serif font-medium text-charcoal-800 text-sm text-sage-700 mb-0.5">Idag är jag nöjd med/har jag gjort det här bra.</h4>
+                <p class="text-charcoal-800 whitespace-pre-line leading-relaxed">${safeProud}</p>
+              </div>
+            ` : ''}
+
+            ${safeGrateful ? `
+              <div>
+                <h4 class="font-serif font-medium text-charcoal-800 text-sm text-sage-700 mb-0.5">Idag är jag tacksam för/över..</h4>
+                <p class="text-charcoal-800 whitespace-pre-line leading-relaxed">${safeGrateful}</p>
+              </div>
+            ` : ''}
+
+            ${safeHelp ? `
+              <div>
+                <h4 class="font-serif font-medium text-charcoal-800 text-sm text-sage-700 mb-0.5">Jag behöver hjälp med..</h4>
+                <p class="text-charcoal-800 whitespace-pre-line leading-relaxed">${safeHelp}</p>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        listEl.appendChild(card);
+      });
+    }
+
+    /**
+     * Visar en diskret bekräftelse längst ned på skärmen
+     */
+    let toastTimeout;
+    function showToast(message, icon = '✓') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      document.getElementById('toast-icon').textContent = icon;
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    /**
+     * Hjälpfunktion för att förhindra HTML-injektion vid rendering av sparad text
+     */
+    function escapeHTML(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
